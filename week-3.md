@@ -129,13 +129,17 @@
 - 예시
     
     ```java
-    http.csrf().disable()
-        .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+    // CSRF(Cross-Site Request Forgery) 공격을 방지하기 위한 보안 설정을 비활성화
+    //JWT를 사용하는 경우 CSRF 토큰이 필요 없기 때문에 비활성화하는 것이 일반적
+    http.csrf().disable()   
+        .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)  // 서버 측 세션을 사용하지 않도록 설정  
         .and()
-        .authorizeRequests()
-            .antMatchers("/login", "/register").permitAll()
-            .anyRequest().authenticated()
+        .authorizeRequests() //특정 URL에 대해 접근 권한을 설정
+            .antMatchers("/login", "/register").permitAll()  // /login, /register 경로는 인증 없이 접근할 수 있도록 허용
+            .anyRequest().authenticated() // 나머지 모든 요청은 인증이 필요
         .and()
+        // JWT 토큰 필터를 UsernamePasswordAuthenticationFilter 앞에 추가하여, JWT 인증 필터가 먼저 동작하도록함.
+        // JwtTokenFilter: 요청에서 JWT 토큰을 추출하고 이를 통해 인증을 수행하는 필터
         .addFilterBefore(new JwtTokenFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class);
     ```
     
